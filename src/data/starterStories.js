@@ -1,7 +1,12 @@
 import { CORE_DICTIONARY } from './coreDictionary'
+import { PRACTICAL_STORIES } from './practicalStories'
 import { normalizeWord } from '../utils/tokenize'
 import mulanCover from '../assets/mulan-cover.jpg'
+import mulanSceneMessenger from '../assets/mulan-scene-messenger.jpg'
+import mulanSceneArmor from '../assets/mulan-scene-armor.jpg'
 import cityMissionCover from '../assets/city-mission-cover.jpg'
+import citySceneDashboard from '../assets/city-scene-dashboard.jpg'
+import cityScenePresentation from '../assets/city-scene-presentation.jpg'
 
 export const STARTER_STORIES = [
   {
@@ -9,6 +14,7 @@ export const STARTER_STORIES = [
     chapterNumber: 1,
     title: "Mulan's Journey Begins",
     titleTh: 'จุดเริ่มต้นการเดินทางของมู่หลาน',
+    categoryKey: 'story',
     category: 'Classic Story',
     categoryTh: 'นิทานคลาสสิก',
     level: 'A2–B1',
@@ -39,6 +45,10 @@ export const STARTER_STORIES = [
         id: 'm-2',
         en: 'One chilly autumn morning, a royal messenger arrived with an urgent order from the emperor.',
         th: 'ในเช้าฤดูใบไม้ร่วงที่หนาวเย็นวันหนึ่ง ผู้ส่งสารจากราชสำนักเดินทางมาถึงพร้อมคำสั่งเร่งด่วนจากองค์จักรพรรดิ',
+        illustration: {
+          image: mulanSceneMessenger,
+          caption: 'ผู้ส่งสารจากราชสำนักนำราชโองการเร่งด่วนมาส่งถึงหน้าบ้านของมู่หลาน',
+        },
       },
       {
         id: 'm-3',
@@ -59,6 +69,10 @@ export const STARTER_STORIES = [
         id: 'm-6',
         en: 'She carefully folded her father’s heavy iron armor and packed a simple cloth bag.',
         th: 'เธอพับชุดเกราะเหล็กอันหนักอึ้งของพ่ออย่างระมัดระวังและจัดกระเป๋าผ้าใบเรียบง่าย',
+        illustration: {
+          image: mulanSceneArmor,
+          caption: 'คืนฝนพรำที่มู่หลานบรรจงเตรียมชุดเกราะเหล็กของพ่อเพื่อออกเดินทางแทน',
+        },
       },
       {
         id: 'm-7',
@@ -232,14 +246,20 @@ export const STARTER_STORIES = [
     chapterNumber: 2,
     title: 'A New Mission in the City',
     titleTh: 'ภารกิจใหม่ใจกลางมหานคร',
-    category: 'TOEIC & Tech',
-    categoryTh: 'สถานการณ์ TOEIC & เทคโนโลยี',
+    categoryKey: 'business',
+    category: 'Business & Tech',
+    categoryTh: 'ธุรกิจและการทำงาน',
     level: 'B1–B2',
     readingMinutes: 4,
     coverImage: cityMissionCover,
     accentColor: '#2563EB',
     description:
       'ฝึกคำศัพท์ภาษาอังกฤษสายทำงาน เทคโนโลยี และข้อสอบ TOEIC ผ่านเรื่องราวของนาราในเช้าวันเปิดตัวระบบใหม่ใจกลางเมือง',
+    docMeta: {
+      type: 'business',
+      badge: 'WORKPLACE STORY • ธุรกิจและการทำงาน',
+      subtitle: 'Tech Launch & Crisis Management • ภาษาอังกฤษในที่ทำงาน',
+    },
     keyVocab: [
       'commuter',
       'downtown',
@@ -272,6 +292,10 @@ export const STARTER_STORIES = [
         id: 'c-4',
         en: 'Minutes later, an urgent alert appeared on the monitoring dashboard inside the glass conference room.',
         th: 'ไม่กี่นาทีต่อมา การแจ้งเตือนเร่งด่วนปรากฏขึ้นบนแดชบอร์ดตรวจสอบระบบภายในห้องประชุมกระจก',
+        illustration: {
+          image: citySceneDashboard,
+          caption: 'ทีมวิศวกรร่วมกันตรวจสอบสัญญาณเตือนบนแดชบอร์ดในห้องประชุมกระจก',
+        },
       },
       {
         id: 'c-5',
@@ -297,6 +321,10 @@ export const STARTER_STORIES = [
         id: 'c-9',
         en: 'During the noon presentation, visiting executives praised the smooth performance and transparent report.',
         th: 'ระหว่างการนำเสนอตอนเที่ยง ผู้บริหารที่มาเยี่ยมชมต่างชื่นชมประสิทธิภาพที่ราบรื่นและรายงานที่โปร่งใส',
+        illustration: {
+          image: cityScenePresentation,
+          caption: 'การนำเสนอผลงานตอนเที่ยงต่อหน้าผู้บริหารที่มาเยี่ยมชมอย่างราบรื่น',
+        },
       },
       {
         id: 'c-10',
@@ -443,6 +471,7 @@ export const STARTER_STORIES = [
       },
     ],
   },
+  ...PRACTICAL_STORIES,
 ]
 
 /**

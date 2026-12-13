@@ -94,11 +94,20 @@ function parseCustomDictionary(rawInput) {
 
 const ACCENT_PALETTE = ['#2563EB', '#0F766E', '#B45309', '#4338CA', '#BE123C']
 
+const CUSTOM_CATEGORIES = [
+  { key: 'notice', label: 'ใบประกาศ (Notice)' },
+  { key: 'email', label: 'อีเมลธุรกิจ (Email)' },
+  { key: 'ad', label: 'ใบโฆษณา (Advertisement)' },
+  { key: 'business', label: 'ธุรกิจและการทำงาน (Business)' },
+  { key: 'travel', label: 'การท่องเที่ยว (Travel)' },
+  { key: 'story', label: 'เรื่องสั้น / นิทาน (Story)' },
+]
+
 export function AddCustomStoryModal({ onClose, onAddStory }) {
   const [title, setTitle] = useState('')
   const [titleTh, setTitleTh] = useState('')
   const [level, setLevel] = useState('B1')
-  const [categoryTh, setCategoryTh] = useState('บทความ TOEIC / อ่านเอง')
+  const [categoryKey, setCategoryKey] = useState('notice')
   const [passage, setPassage] = useState('')
   const [thaiLines, setThaiLines] = useState('')
   const [dictInput, setDictInput] = useState('')
@@ -114,7 +123,7 @@ export function AddCustomStoryModal({ onClose, onAddStory }) {
     setTitle(SAMPLE_TOEIC_TITLE)
     setTitleTh(SAMPLE_TOEIC_TITLE_TH)
     setLevel('B1–B2')
-    setCategoryTh('TOEIC Reading')
+    setCategoryKey('notice')
     setPassage(SAMPLE_TOEIC_PASSAGE)
     setThaiLines(SAMPLE_TOEIC_TH)
     setDictInput(SAMPLE_DICT)
@@ -147,14 +156,16 @@ export function AddCustomStoryModal({ onClose, onAddStory }) {
     const dictionary = parseCustomDictionary(dictInput)
     const keyVocab = Object.keys(dictionary).slice(0, 10)
     const accentColor = ACCENT_PALETTE[Math.floor(Math.random() * ACCENT_PALETTE.length)]
+    const chosenCat = CUSTOM_CATEGORIES.find((c) => c.key === categoryKey) || CUSTOM_CATEGORIES[0]
 
     const newStory = {
       id,
       isCustom: true,
       title: title.trim(),
       titleTh: titleTh.trim() || title.trim(),
+      categoryKey,
       category: 'Custom Passage',
-      categoryTh: categoryTh.trim() || 'บทอ่านเอง',
+      categoryTh: chosenCat.label,
       level,
       readingMinutes: Math.max(1, Math.ceil(sentences.length / 3)),
       accentColor,
@@ -265,13 +276,18 @@ export function AddCustomStoryModal({ onClose, onAddStory }) {
               <label htmlFor="custom-story-category" className="block text-xs font-bold text-slate-700">
                 หมวดหมู่
               </label>
-              <input
+              <select
                 id="custom-story-category"
-                type="text"
-                value={categoryTh}
-                onChange={(e) => setCategoryTh(e.target.value)}
+                value={categoryKey}
+                onChange={(e) => setCategoryKey(e.target.value)}
                 className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
-              />
+              >
+                {CUSTOM_CATEGORIES.map((cat) => (
+                  <option key={cat.key} value={cat.key}>
+                    {cat.label}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>

@@ -1,15 +1,33 @@
+import { useMemo, useState } from 'react'
 import {
   Award,
   BookOpen,
   Bookmark,
+  Briefcase,
   CheckCircle2,
   Clock,
+  Image as ImageIcon,
+  Mail,
+  Megaphone,
   Mic,
+  Plane,
   Plus,
+  Sparkles,
+  Tag,
   Trash2,
 } from 'lucide-react'
 import { extractUniqueWords } from '../utils/tokenize'
-import { CustomCoverArtwork } from './ChapterReader'
+import { SceneArtwork } from './SceneArtwork'
+
+const CATEGORY_TABS = [
+  { key: 'all', label: 'ทั้งหมด', icon: Sparkles },
+  { key: 'travel', label: 'การท่องเที่ยว', icon: Plane },
+  { key: 'business', label: 'ธุรกิจ & งาน', icon: Briefcase },
+  { key: 'ad', label: 'ใบโฆษณา', icon: Tag },
+  { key: 'notice', label: 'ใบประกาศ', icon: Megaphone },
+  { key: 'email', label: 'อีเมล', icon: Mail },
+  { key: 'story', label: 'นิทาน', icon: BookOpen },
+]
 
 export function StoryLibrary({
   stories,
@@ -22,6 +40,13 @@ export function StoryLibrary({
   onOpenVocabDrawer,
   onDeleteCustomStory,
 }) {
+  const [selectedCategory, setSelectedCategory] = useState('all')
+
+  const filteredStories = useMemo(() => {
+    if (selectedCategory === 'all') return stories
+    return stories.filter((s) => (s.categoryKey || 'business') === selectedCategory)
+  }, [stories, selectedCategory])
+
   return (
     <div className="min-h-screen bg-[#FAF8F5] pb-16">
       {/* Top Editorial Header */}
@@ -36,7 +61,7 @@ export function StoryLibrary({
                 Nativ<span className="text-blue-600">Read</span>
               </div>
               <div className="hidden text-[11px] font-medium text-slate-500 sm:block">
-                ฝึกอ่านภาษาอังกฤษและสะสมคำศัพท์จากเรื่องสั้น
+                ฝึกอ่านภาษาอังกฤษพร้อมภาพคั่น • ท่องเที่ยว ธุรกิจ ใบโฆษณา ประกาศ และอีเมล
               </div>
             </div>
           </div>
@@ -68,15 +93,15 @@ export function StoryLibrary({
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 pt-7 sm:px-6">
+      <main className="mx-auto max-w-5xl px-4 pt-6 sm:px-6">
         {/* Compact Learning Overview Strip */}
-        <section className="flex flex-col justify-between gap-5 rounded-3xl border border-stone-200/90 bg-white p-6 shadow-xs sm:flex-row sm:items-center">
+        <section className="flex flex-col justify-between gap-5 rounded-3xl border border-stone-200/90 bg-white p-5 shadow-xs sm:flex-row sm:items-center sm:p-6">
           <div>
             <h1 className="font-editorial text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
               คลังบทอ่านภาษาอังกฤษ
             </h1>
             <p className="mt-1 text-sm text-slate-600">
-              เลือกเรื่องที่สนใจ แตะคำศัพท์ดูความหมายไทย ฝึกออกเสียงทีละประโยค และทำแบบทดสอบท้ายบท
+              ฝึกอ่านเรื่องสั้นและเอกสารจริงพร้อมภาพประกอบคั่นทุกบท แตะคำศัพท์ดูคำแปลไทยและฝึกออกเสียงได้ทันที
             </p>
           </div>
 
@@ -112,13 +137,53 @@ export function StoryLibrary({
           </div>
         </section>
 
+        {/* Category Filter Tabs */}
+        <nav
+          aria-label="กรองตามหมวดหมู่เนื้อหา"
+          className="mt-5 flex items-center gap-2 overflow-x-auto pb-1"
+        >
+          {CATEGORY_TABS.map((tab) => {
+            const Icon = tab.icon
+            const active = selectedCategory === tab.key
+            const count =
+              tab.key === 'all'
+                ? stories.length
+                : stories.filter((s) => (s.categoryKey || 'business') === tab.key).length
+
+            return (
+              <button
+                key={tab.key}
+                id={`category-tab-${tab.key}`}
+                type="button"
+                onClick={() => setSelectedCategory(tab.key)}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
+                  active
+                    ? 'bg-slate-900 text-white shadow-xs'
+                    : 'border border-stone-200/90 bg-white text-slate-600 hover:border-stone-300 hover:bg-stone-50 hover:text-slate-900'
+                }`}
+              >
+                <Icon className={`h-3.5 w-3.5 ${active ? 'text-sky-300' : 'text-slate-400'}`} />
+                <span>{tab.label}</span>
+                <span
+                  className={`rounded-md px-1.5 py-0.5 text-[10px] ${
+                    active ? 'bg-white/15 text-white' : 'bg-stone-100 text-slate-500'
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            )
+          })}
+        </nav>
+
         {/* Story Cards Grid */}
-        <section aria-label="รายการบทอ่าน" className="mt-7 grid gap-6 md:grid-cols-2">
-          {stories.map((story) => {
+        <section aria-label="รายการบทอ่าน" className="mt-5 grid gap-6 md:grid-cols-2">
+          {filteredStories.map((story) => {
             const prog = chapterProgress[story.id]
             const readCount = prog?.readSentences?.length || 0
             const totalSentences = story.sentences.length
             const pct = totalSentences > 0 ? Math.round((readCount / totalSentences) * 100) : 0
+            const inlineScenes = story.sentences.filter((s) => Boolean(s.illustration)).length
 
             const uniqueWords = extractUniqueWords(story.sentences)
             const learningInStory = uniqueWords.filter(
@@ -144,14 +209,18 @@ export function StoryLibrary({
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                     />
                   ) : (
-                    <CustomCoverArtwork title={story.title} accentColor={story.accentColor} />
+                    <SceneArtwork
+                      scene={story.coverSvgScene || 'custom'}
+                      title={story.title}
+                      accentColor={story.accentColor}
+                    />
                   )}
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/15 to-transparent" />
 
                   <div className="absolute left-4 top-4 flex items-center gap-2">
                     <span className="rounded-lg bg-slate-950/65 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-md">
-                      {story.chapterNumber ? `Chapter ${story.chapterNumber}` : 'บทอ่านเอง'}
+                      {story.chapterNumber ? `บทที่ ${story.chapterNumber}` : 'บทอ่านเอง'}
                     </span>
                     <span className="rounded-lg bg-white/90 px-2.5 py-1 text-[11px] font-bold text-slate-800">
                       {story.level}
@@ -200,11 +269,17 @@ export function StoryLibrary({
                   </p>
 
                   {/* Meta stats */}
-                  <div className="mt-4 flex flex-wrap items-center gap-3 text-xs font-medium text-slate-500">
+                  <div className="mt-4 flex flex-wrap items-center gap-2.5 text-xs font-medium text-slate-500">
                     <span className="inline-flex items-center gap-1">
                       <Clock className="h-3.5 w-3.5 text-slate-400" />
-                      {story.sentences.length} ประโยค (~{story.readingMinutes || 3} นาที)
+                      {story.sentences.length} ประโยค
                     </span>
+                    {inlineScenes > 0 && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 font-semibold text-blue-700">
+                        <ImageIcon className="h-3 w-3" />
+                        ภาพคั่น {inlineScenes} ฉาก
+                      </span>
+                    )}
                     {learningInStory > 0 && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 font-semibold text-amber-700">
                         กำลังเรียนรู้ {learningInStory} คำ

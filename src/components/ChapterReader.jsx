@@ -5,60 +5,104 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Gauge,
+  Image as ImageIcon,
   Languages,
+  Mail,
+  Megaphone,
   Mic,
   Play,
   Square,
+  Tag,
   Volume2,
 } from 'lucide-react'
 import { lookupWordMeaning } from '../data/starterStories'
 import { speakText, stopSpeech } from '../utils/speech'
 import { extractUniqueWords, tokenizeSentence } from '../utils/tokenize'
+import { SceneArtwork } from './SceneArtwork'
 import { SentenceTranslatePopover } from './SentenceTranslatePopover'
 import { WordPopover } from './WordPopover'
 
-export function CustomCoverArtwork({ title, accentColor = '#2563EB' }) {
-  return (
-    <div
-      className="relative flex h-full w-full items-center justify-center overflow-hidden"
-      style={{
-        background: `linear-gradient(135deg, ${accentColor} 0%, #1e293b 100%)`,
-      }}
-    >
-      <svg
-        viewBox="0 0 640 360"
-        className="h-full w-full opacity-25"
-        fill="none"
-        aria-hidden="true"
+function DocumentContextHeader({ docMeta }) {
+  if (!docMeta) return null
+
+  if (docMeta.type === 'email') {
+    return (
+      <div
+        id="reader-doc-header"
+        className="mt-4 rounded-2xl border border-blue-200/80 bg-white p-4 shadow-2xs sm:p-5"
       >
-        <circle cx="520" cy="80" r="140" fill="white" fillOpacity="0.18" />
-        <circle cx="120" cy="300" r="120" fill="white" fillOpacity="0.12" />
-        <path
-          d="M90 250 Q210 140 340 220 T590 150"
-          stroke="white"
-          strokeWidth="3"
-          strokeDasharray="6 8"
-          strokeOpacity="0.45"
-        />
-        <rect
-          x="245"
-          y="96"
-          width="150"
-          height="168"
-          rx="16"
-          stroke="white"
-          strokeWidth="2.5"
-          fill="white"
-          fillOpacity="0.1"
-        />
-        <line x1="274" y1="138" x2="366" y2="138" stroke="white" strokeWidth="4" strokeLinecap="round" />
-        <line x1="274" y1="166" x2="352" y2="166" stroke="white" strokeWidth="3" strokeLinecap="round" strokeOpacity="0.7" />
-        <line x1="274" y1="192" x2="360" y2="192" stroke="white" strokeWidth="3" strokeLinecap="round" strokeOpacity="0.7" />
-        <line x1="274" y1="218" x2="330" y2="218" stroke="white" strokeWidth="3" strokeLinecap="round" strokeOpacity="0.5" />
-      </svg>
-      <span className="sr-only">{title}</span>
-    </div>
-  )
+        <div className="mb-3 flex items-center justify-between gap-2 border-b border-stone-100 pb-2.5">
+          <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-2.5 py-1 text-[11px] font-extrabold text-blue-700">
+            <Mail className="h-3.5 w-3.5" />
+            <span>{docMeta.badge}</span>
+          </span>
+          {docMeta.date && <span className="text-xs font-medium text-slate-400">{docMeta.date}</span>}
+        </div>
+        <dl className="space-y-1.5 text-xs sm:text-sm">
+          <div className="flex gap-2">
+            <dt className="w-16 shrink-0 font-bold text-slate-400">From:</dt>
+            <dd className="font-semibold text-slate-800">{docMeta.from}</dd>
+          </div>
+          <div className="flex gap-2">
+            <dt className="w-16 shrink-0 font-bold text-slate-400">To:</dt>
+            <dd className="font-medium text-slate-700">{docMeta.to}</dd>
+          </div>
+          <div className="flex gap-2">
+            <dt className="w-16 shrink-0 font-bold text-slate-400">Subject:</dt>
+            <dd className="font-bold text-blue-800">{docMeta.subject}</dd>
+          </div>
+        </dl>
+      </div>
+    )
+  }
+
+  if (docMeta.type === 'notice') {
+    return (
+      <div
+        id="reader-doc-header"
+        className="mt-4 rounded-2xl border border-amber-200/90 bg-amber-50/70 p-4 shadow-2xs sm:p-5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-2.5 py-1 text-[11px] font-extrabold text-white">
+            <Megaphone className="h-3.5 w-3.5" />
+            <span>{docMeta.badge}</span>
+          </span>
+          {docMeta.effective && (
+            <span className="text-xs font-bold text-amber-900">{docMeta.effective}</span>
+          )}
+        </div>
+        {docMeta.from && (
+          <p className="mt-2 text-xs font-semibold text-amber-900/80">
+            ออกประกาศโดย: {docMeta.from}
+          </p>
+        )}
+      </div>
+    )
+  }
+
+  if (docMeta.type === 'advertisement') {
+    return (
+      <div
+        id="reader-doc-header"
+        className="mt-4 rounded-2xl border border-teal-200/90 bg-teal-50/75 p-4 shadow-2xs sm:p-5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-2.5 py-1 text-[11px] font-extrabold text-white">
+            <Tag className="h-3.5 w-3.5" />
+            <span>{docMeta.badge}</span>
+          </span>
+          {docMeta.validUntil && (
+            <span className="text-xs font-bold text-teal-800">{docMeta.validUntil}</span>
+          )}
+        </div>
+        {docMeta.highlight && (
+          <p className="mt-2 text-sm font-bold text-teal-950">{docMeta.highlight}</p>
+        )}
+      </div>
+    )
+  }
+
+  return null
 }
 
 export function ChapterReader({
@@ -77,14 +121,19 @@ export function ChapterReader({
   onStartQuiz,
 }) {
   const [selectedWord, setSelectedWord] = useState(null)
-  // { sentenceId, tokenId, word, normalized, rect }
   const [openTranslateId, setOpenTranslateId] = useState(null)
   const [speakingSentenceId, setSpeakingSentenceId] = useState(null)
   const [isPlayingAll, setIsPlayingAll] = useState(false)
+  const [showInlineImages, setShowInlineImages] = useState(true)
 
   const readSet = useMemo(
     () => new Set(chapterProgress?.readSentences || []),
     [chapterProgress],
+  )
+
+  const inlineImageCount = useMemo(
+    () => story.sentences.filter((s) => Boolean(s.illustration)).length,
+    [story.sentences],
   )
 
   const storyVocabStats = useMemo(() => {
@@ -98,14 +147,12 @@ export function ChapterReader({
     return { total: words.length, learning, known }
   }, [story.sentences, wordStatus])
 
-  // Stop speech cleanly on unmount or story change
   useEffect(() => {
     return () => {
       stopSpeech()
     }
   }, [story.id])
 
-  // Close word popover on scroll so its position stays crisp
   useEffect(() => {
     if (!selectedWord) return
     const handleScroll = () => setSelectedWord(null)
@@ -224,7 +271,7 @@ export function ChapterReader({
             <div className="truncate text-sm font-bold text-slate-900">{story.title}</div>
             <div className="truncate text-[11px] font-medium text-slate-500">
               {story.chapterNumber ? `บทที่ ${story.chapterNumber}` : 'บทอ่านของฉัน'} •{' '}
-              {story.sentences.length} ประโยค
+              {story.categoryTh || story.category} • {story.sentences.length} ประโยค
             </div>
           </div>
 
@@ -263,7 +310,11 @@ export function ChapterReader({
                 className="h-full w-full object-cover"
               />
             ) : (
-              <CustomCoverArtwork title={story.title} accentColor={story.accentColor} />
+              <SceneArtwork
+                scene={story.coverSvgScene || 'custom'}
+                title={story.title}
+                accentColor={story.accentColor}
+              />
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-transparent" />
 
@@ -280,6 +331,7 @@ export function ChapterReader({
                 </span>
               </div>
               <h1 className="mt-2 font-editorial text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                {story.chapterNumber ? `บท ${story.chapterNumber}: ` : ''}
                 {story.title}
               </h1>
               {story.titleTh && (
@@ -307,30 +359,51 @@ export function ChapterReader({
               </span>
             </div>
 
-            <button
-              id="reader-play-all-btn"
-              type="button"
-              onClick={handleTogglePlayAll}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all ${
-                isPlayingAll
-                  ? 'bg-rose-600 text-white hover:bg-rose-700'
-                  : 'bg-blue-600 text-white hover:bg-blue-700'
-              }`}
-            >
-              {isPlayingAll ? (
-                <>
-                  <Square className="h-3 w-3 fill-current" />
-                  <span>หยุดอ่านทั้งบท</span>
-                </>
-              ) : (
-                <>
-                  <Play className="h-3 w-3 fill-current" />
-                  <span>ฟังเสียงทั้งบท</span>
-                </>
+            <div className="flex items-center gap-2">
+              {inlineImageCount > 0 && (
+                <button
+                  id="reader-toggle-images-btn"
+                  type="button"
+                  onClick={() => setShowInlineImages((v) => !v)}
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors ${
+                    showInlineImages
+                      ? 'border-stone-300 bg-white text-slate-700 hover:bg-stone-100'
+                      : 'border-stone-200 bg-stone-100 text-slate-400 hover:text-slate-700'
+                  }`}
+                >
+                  <ImageIcon className="h-3.5 w-3.5" />
+                  <span>{showInlineImages ? 'ภาพคั่น: เปิด' : 'ภาพคั่น: ปิด'}</span>
+                </button>
               )}
-            </button>
+
+              <button
+                id="reader-play-all-btn"
+                type="button"
+                onClick={handleTogglePlayAll}
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all ${
+                  isPlayingAll
+                    ? 'bg-rose-600 text-white hover:bg-rose-700'
+                    : 'bg-blue-600 text-white hover:bg-blue-700'
+                }`}
+              >
+                {isPlayingAll ? (
+                  <>
+                    <Square className="h-3 w-3 fill-current" />
+                    <span>หยุดอ่านทั้งบท</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="h-3 w-3 fill-current" />
+                    <span>ฟังเสียงทั้งบท</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </article>
+
+        {/* Authentic TOEIC Document Context Header (Email / Notice / Ad) */}
+        <DocumentContextHeader docMeta={story.docMeta} />
 
         {/* Subtle interactive tip */}
         <p className="mt-4 px-1 text-xs font-medium text-slate-500">
@@ -338,7 +411,7 @@ export function ChapterReader({
           เพื่อดูความหมายภาษาไทยและฟังเสียง • กดไอคอนลำโพงหรือแปลภาษาด้านขวาของแต่ละประโยค
         </p>
 
-        {/* Sentence-by-Sentence Interactive Reader */}
+        {/* Sentence-by-Sentence Interactive Reader with Interleaved Scene Illustrations */}
         <section aria-label="เนื้อหาบทอ่าน" className="mt-3 space-y-3">
           {story.sentences.map((sentence, idx) => {
             const tokens = tokenizeSentence(sentence.en)
@@ -347,116 +420,148 @@ export function ChapterReader({
             const isRead = readSet.has(sentence.id)
 
             return (
-              <div
-                key={sentence.id}
-                id={`sentence-row-${sentence.id}`}
-                className={`rounded-2xl border p-4 transition-all sm:p-5 ${
-                  isSpeaking
-                    ? 'border-blue-400 bg-blue-50/45 shadow-sm'
-                    : isTranslateOpen
-                      ? 'border-slate-300 bg-white shadow-sm'
-                      : 'border-stone-200/85 bg-white hover:border-stone-300'
-                }`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  {/* Sentence index + clickable words */}
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-1.5 flex items-center gap-2">
-                      <span className="text-[11px] font-bold tracking-wide text-slate-400">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      {isRead && (
-                        <CheckCircle2
-                          className="h-3.5 w-3.5 text-emerald-500"
-                          aria-label="ฟังประโยคนี้แล้ว"
+              <div key={sentence.id} className="space-y-3">
+                <div
+                  id={`sentence-row-${sentence.id}`}
+                  className={`rounded-2xl border p-4 transition-all sm:p-5 ${
+                    isSpeaking
+                      ? 'border-blue-400 bg-blue-50/45 shadow-sm'
+                      : isTranslateOpen
+                        ? 'border-slate-300 bg-white shadow-sm'
+                        : 'border-stone-200/85 bg-white hover:border-stone-300'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    {/* Sentence index + clickable words */}
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-1.5 flex items-center gap-2">
+                        <span className="text-[11px] font-bold tracking-wide text-slate-400">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        {isRead && (
+                          <CheckCircle2
+                            className="h-3.5 w-3.5 text-emerald-500"
+                            aria-label="ฟังประโยคนี้แล้ว"
+                          />
+                        )}
+                      </div>
+
+                      <p className="font-reading text-[17px] leading-[1.9] text-slate-800 sm:text-[18.5px]">
+                        {tokens.map((token) => {
+                          if (token.type !== 'word') {
+                            return <span key={token.id}>{token.text}</span>
+                          }
+
+                          const isSelected =
+                            selectedWord?.sentenceId === sentence.id &&
+                            selectedWord?.tokenId === token.id
+                          const status = wordStatus[token.normalized]
+
+                          let wordClass =
+                            'cursor-pointer rounded-md px-0.5 py-0.5 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-blue-400/60 '
+
+                          if (isSelected) {
+                            wordClass += 'bg-blue-600 text-white shadow-xs font-medium'
+                          } else if (status === 'learning') {
+                            wordClass +=
+                              'bg-amber-100/80 text-amber-800 font-medium underline decoration-amber-400 decoration-2 underline-offset-4 hover:bg-amber-200/90'
+                          } else {
+                            wordClass += 'text-slate-800 hover:bg-blue-50 hover:text-blue-700'
+                          }
+
+                          return (
+                            <button
+                              key={token.id}
+                              type="button"
+                              data-word-token="true"
+                              onClick={(e) => handleWordClick(e, sentence.id, token)}
+                              className={wordClass}
+                            >
+                              {token.text}
+                            </button>
+                          )
+                        })}
+                      </p>
+                    </div>
+
+                    {/* Right Quick Action Icons: Speaker + Translate */}
+                    <div className="flex shrink-0 flex-col gap-1.5 pt-5 sm:flex-row sm:pt-5">
+                      <button
+                        id={`sentence-speak-btn-${sentence.id}`}
+                        type="button"
+                        onClick={() => handleSpeakSentence(sentence)}
+                        title={`ฟังเสียงประโยค (${speechRate.toFixed(1)}x)`}
+                        aria-label={`ฟังเสียงประโยคที่ ${idx + 1}`}
+                        className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-all ${
+                          isSpeaking
+                            ? 'border-blue-600 bg-blue-600 text-white shadow-sm'
+                            : 'border-stone-200 bg-stone-50 text-slate-600 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600'
+                        }`}
+                      >
+                        {isSpeaking ? (
+                          <Square className="h-3.5 w-3.5 fill-current" />
+                        ) : (
+                          <Volume2 className="h-4 w-4" />
+                        )}
+                      </button>
+
+                      <button
+                        id={`sentence-translate-btn-${sentence.id}`}
+                        type="button"
+                        onClick={() => toggleTranslate(sentence.id)}
+                        title="แปลประโยคเป็นภาษาไทย"
+                        aria-label={`ดูคำแปลประโยคที่ ${idx + 1}`}
+                        className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-all ${
+                          isTranslateOpen
+                            ? 'border-slate-900 bg-slate-900 text-white shadow-sm'
+                            : 'border-stone-200 bg-stone-50 text-slate-600 hover:border-slate-400 hover:bg-slate-100 hover:text-slate-900'
+                        }`}
+                      >
+                        <Languages className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Dark-Slate Sentence Translation Popover */}
+                  {isTranslateOpen && (
+                    <SentenceTranslatePopover
+                      sentence={sentence}
+                      isSpeaking={isSpeaking}
+                      onSpeak={() => handleSpeakSentence(sentence)}
+                      onDismiss={() => setOpenTranslateId(null)}
+                    />
+                  )}
+                </div>
+
+                {/* Inline Scene Illustration interleaved between sentences (Nativ-style) */}
+                {showInlineImages && sentence.illustration && (
+                  <figure
+                    id={`inline-illustration-${sentence.id}`}
+                    className="animate-fade-up overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-xs"
+                  >
+                    <div className="aspect-[16/9] w-full overflow-hidden bg-stone-100">
+                      {sentence.illustration.image ? (
+                        <img
+                          src={sentence.illustration.image}
+                          alt={sentence.illustration.caption || story.title}
+                          loading="lazy"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <SceneArtwork
+                          scene={sentence.illustration.svgScene}
+                          title={sentence.illustration.caption || story.title}
+                          accentColor={story.accentColor}
                         />
                       )}
                     </div>
-
-                    <p className="font-reading text-[17px] leading-[1.9] text-slate-800 sm:text-[18.5px]">
-                      {tokens.map((token) => {
-                        if (token.type !== 'word') {
-                          return <span key={token.id}>{token.text}</span>
-                        }
-
-                        const isSelected =
-                          selectedWord?.sentenceId === sentence.id &&
-                          selectedWord?.tokenId === token.id
-                        const status = wordStatus[token.normalized]
-
-                        let wordClass =
-                          'cursor-pointer rounded-md px-0.5 py-0.5 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-blue-400/60 '
-
-                        if (isSelected) {
-                          wordClass += 'bg-blue-600 text-white shadow-xs font-medium'
-                        } else if (status === 'learning') {
-                          wordClass +=
-                            'bg-amber-100/80 text-amber-800 font-medium underline decoration-amber-400 decoration-2 underline-offset-4 hover:bg-amber-200/90'
-                        } else {
-                          wordClass += 'text-slate-800 hover:bg-blue-50 hover:text-blue-700'
-                        }
-
-                        return (
-                          <button
-                            key={token.id}
-                            type="button"
-                            data-word-token="true"
-                            onClick={(e) => handleWordClick(e, sentence.id, token)}
-                            className={wordClass}
-                          >
-                            {token.text}
-                          </button>
-                        )
-                      })}
-                    </p>
-                  </div>
-
-                  {/* Right Quick Action Icons: Speaker + Translate */}
-                  <div className="flex shrink-0 flex-col gap-1.5 pt-5 sm:flex-row sm:pt-5">
-                    <button
-                      id={`sentence-speak-btn-${sentence.id}`}
-                      type="button"
-                      onClick={() => handleSpeakSentence(sentence)}
-                      title={`ฟังเสียงประโยค (${speechRate.toFixed(1)}x)`}
-                      aria-label={`ฟังเสียงประโยคที่ ${idx + 1}`}
-                      className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-all ${
-                        isSpeaking
-                          ? 'border-blue-600 bg-blue-600 text-white shadow-sm'
-                          : 'border-stone-200 bg-stone-50 text-slate-600 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600'
-                      }`}
-                    >
-                      {isSpeaking ? (
-                        <Square className="h-3.5 w-3.5 fill-current" />
-                      ) : (
-                        <Volume2 className="h-4 w-4" />
-                      )}
-                    </button>
-
-                    <button
-                      id={`sentence-translate-btn-${sentence.id}`}
-                      type="button"
-                      onClick={() => toggleTranslate(sentence.id)}
-                      title="แปลประโยคเป็นภาษาไทย"
-                      aria-label={`ดูคำแปลประโยคที่ ${idx + 1}`}
-                      className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-all ${
-                        isTranslateOpen
-                          ? 'border-slate-900 bg-slate-900 text-white shadow-sm'
-                          : 'border-stone-200 bg-stone-50 text-slate-600 hover:border-slate-400 hover:bg-slate-100 hover:text-slate-900'
-                      }`}
-                    >
-                      <Languages className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Dark-Slate Sentence Translation Popover */}
-                {isTranslateOpen && (
-                  <SentenceTranslatePopover
-                    sentence={sentence}
-                    isSpeaking={isSpeaking}
-                    onSpeak={() => handleSpeakSentence(sentence)}
-                    onDismiss={() => setOpenTranslateId(null)}
-                  />
+                    {sentence.illustration.caption && (
+                      <figcaption className="flex items-center gap-2 border-t border-stone-100 bg-stone-50/70 px-4 py-2.5 text-xs font-medium text-slate-600">
+                        <ImageIcon className="h-3.5 w-3.5 shrink-0 text-blue-500" />
+                        <span>{sentence.illustration.caption}</span>
+                      </figcaption>
+                    )}
+                  </figure>
                 )}
               </div>
             )
