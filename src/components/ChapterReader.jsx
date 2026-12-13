@@ -607,7 +607,7 @@ export function ChapterReader({
                 className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/30 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:bg-white/20"
               >
                 <ClipboardCheck className="h-4 w-4" />
-                <span>ทำแบบทดสอบท้ายบท</span>
+                <span>ทำแบบทดสอบ &amp; แปลคำศัพท์</span>
               </button>
             </div>
           </div>
